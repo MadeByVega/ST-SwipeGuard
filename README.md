@@ -6,7 +6,7 @@
 
 在安卓浏览器打开本机 SillyTavern，进入扩展页，选择安装扩展，粘贴仓库地址：
 
-`https://github.com/p89057996-blip/ST-SwipeGuard`
+`https://github.com/MadeByVega/ST-SwipeGuard`
 
 安装后在扩展设置中选择「询问（默认）」「完全禁止」或「关闭」。询问时只有点「重抽」才继续。
 
@@ -16,4 +16,4 @@
 
 运行离线测试：`node --test tests/guard.test.mjs`。测试覆盖模式、已有版本、确认与取消、重复操作和聊天状态变化；尚未验证安卓真机上的手势及弹窗表现。
 
-作者：p89057996-blip
+作者：MadeByVega
