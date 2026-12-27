@@ -1,8 +1,8 @@
-import { mountSettings, confirmSwipe, showToast } from './ui.js?v=1.1.0-beta.1';
-import { validMode } from './policy.mjs?v=1.1.0-beta.1';
-import { createGuard } from './guard.mjs?v=1.1.0-beta.1';
-import { createBackGuard, createLayerCloser } from './back-guard.mjs?v=1.1.0-beta.1';
-import { createDrafts } from './drafts.mjs?v=1.1.0-beta.1';
+import { mountSettings, confirmSwipe, showToast } from './ui.js?v=1.1.0';
+import { validMode } from './policy.mjs?v=1.1.0';
+import { createGuard } from './guard.mjs?v=1.1.0';
+import { createBackGuard, createLayerCloser } from './back-guard.mjs?v=1.1.0';
+import { createDrafts } from './drafts.mjs?v=1.1.0';
 
 const KEY = 'st_swipe_guard';
 const INPUT_ID = 'send_textarea';
