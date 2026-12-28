@@ -85,6 +85,17 @@ test('index wires settings, toggles and listeners without the host modules', asy
     const keyboard = fakeDocument.getElementById('swipe_guard_keyboard');
     const reset = fakeDocument.getElementById('swipe_guard_keyboard_reset');
     assert.ok(back && drafts && keyboard && reset, 'all settings mounted');
+    assert.equal(reset.textContent, '复位输入栏');
+    assert.equal(Array.from(reset.textContent).length, 5);
+    assert.equal(reset.tagName, 'BUTTON');
+    assert.equal(reset.getAttribute('type'), 'button');
+    const buttonStyle = Object.fromEntries(reset.getAttribute('style').split(';')
+        .map(rule => rule.trim()).filter(Boolean).map(rule => rule.split(':').map(part => part.trim())));
+    assert.equal(buttonStyle.width, 'fit-content');
+    assert.equal(buttonStyle['max-width'], '100%');
+    assert.equal(buttonStyle['white-space'], 'nowrap');
+    assert.equal(buttonStyle['word-break'], 'keep-all');
+    assert.equal(buttonStyle.padding, '3px 10px');
     assert.equal(back.checked, true);
     assert.equal(drafts.checked, true);
     assert.equal(keyboard.checked, true);
@@ -105,6 +116,8 @@ test('index wires settings, toggles and listeners without the host modules', asy
     keyboard.checked = false;
     keyboard.dispatchEvent(new Event('change'));
     assert.equal(ctx.extensionSettings.st_swipe_guard.keyboard, false);
+    const keyboardStatus = fakeDocument.getElementById('swipe_guard_keyboard_status');
+    assert.equal(keyboardStatus.textContent, '输入栏不见或位置不对时点这里。');
     reset.dispatchEvent(new Event('click'));
-    assert.match(fakeDocument.getElementById('swipe_guard_keyboard_status').textContent, /测不到键盘位置/);
+    assert.equal(keyboardStatus.textContent, '此浏览器测不到键盘位置，自动上移未启用，仍可手动复位。');
 });

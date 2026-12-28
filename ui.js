@@ -115,7 +115,9 @@ function buildSettings({ mode, backGuard, drafts, keyboard }) {
                 el('hr', { className: 'sysHR' }),
                 checkbox(KEYBOARD_ID, '键盘挡住时上移输入栏', keyboard),
                 el('small', { text: '只在测到输入框被键盘挡住时移动，平时不动。' }),
-                el('button', { id: KEYBOARD_RESET_ID, className: 'menu_button', type: 'button', text: '复位输入栏' }),
+                el('button', { id: KEYBOARD_RESET_ID, className: 'menu_button', type: 'button', text: '复位输入栏',
+                    // 原生 .menu_button 是 width:min-content, 中文会逐字竖排; 仅此按钮改为横排、宽度随内容。
+                    style: 'width: fit-content; max-width: 100%; white-space: nowrap; word-break: keep-all; padding: 3px 10px;' }),
                 el('small', { id: KEYBOARD_STATUS_ID, className: 'swipe-guard-status', role: 'status', 'aria-live': 'polite', text: '输入栏不见或位置不对时点这里。' }),
             ]),
         ]),
