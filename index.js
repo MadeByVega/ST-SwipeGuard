@@ -1,8 +1,9 @@
-import { mountSettings, confirmSwipe, showToast } from './ui.js?v=1.1.0';
-import { validMode } from './policy.mjs?v=1.1.0';
-import { createGuard } from './guard.mjs?v=1.1.0';
-import { createBackGuard, createLayerCloser } from './back-guard.mjs?v=1.1.0';
-import { createDrafts } from './drafts.mjs?v=1.1.0';
+import { mountSettings, confirmSwipe, showToast } from './ui.js?v=1.1.1-beta.1';
+import { validMode } from './policy.mjs?v=1.1.1-beta.1';
+import { createGuard } from './guard.mjs?v=1.1.1-beta.1';
+import { createBackGuard, createLayerCloser } from './back-guard.mjs?v=1.1.1-beta.1';
+import { createDrafts } from './drafts.mjs?v=1.1.1-beta.1';
+import { createKeyboardAvoidance } from './keyboard.mjs?v=1.1.1-beta.1';
 
 const KEY = 'st_swipe_guard';
 const INPUT_ID = 'send_textarea';
@@ -88,7 +89,7 @@ async function init() {
     }
     const saved = ctx.extensionSettings[KEY] || {};
     mode = validMode(saved.mode);
-    const settings = { mode, backGuard: saved.backGuard !== false, drafts: saved.drafts !== false };
+    const settings = { mode, backGuard: saved.backGuard !== false, drafts: saved.drafts !== false, keyboard: saved.keyboard !== false };
     userHandle = await loadUserHandle();
 
     let lastDraftError = false;
@@ -115,6 +116,8 @@ async function init() {
         },
     });
 
+    const keyboard = createKeyboardAvoidance({ win: globalThis, doc: document });
+    keyboard.setEnabled(settings.keyboard);
     view = mountSettings(settings, {
         onMode(next) {
             mode = validMode(next);
@@ -128,6 +131,11 @@ async function init() {
             saveSetting(ctx, { drafts: on });
             enableDrafts(on, { purge: !on });
         },
+        onKeyboard(on) {
+            saveSetting(ctx, { keyboard: on });
+            keyboard.setEnabled(on);
+        },
+        onKeyboardReset() { view?.setKeyboardStatus(keyboard.reset()); },
     });
 
     // 返回保护: 只在用户点按/按键产生激活时布置历史记录。

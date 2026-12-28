@@ -60,6 +60,8 @@ test('index wires settings, toggles and listeners without the host modules', asy
     globalThis.history = { get state() { return historyState.state; }, pushState(s) { historyState.state = s; historyState.pushes++; }, back() {} };
     globalThis.location = { href: 'http://127.0.0.1:8000/' };
     globalThis.addEventListener = () => {};
+    globalThis.requestAnimationFrame = () => 1;
+    globalThis.cancelAnimationFrame = () => {};
     globalThis.SillyTavern = { getContext: () => ctx };
     const ctx = {
         extensionSettings: {},
@@ -80,9 +82,12 @@ test('index wires settings, toggles and listeners without the host modules', asy
 
     const back = fakeDocument.getElementById('swipe_guard_back');
     const drafts = fakeDocument.getElementById('swipe_guard_drafts');
-    assert.ok(back && drafts, 'both toggles mounted');
+    const keyboard = fakeDocument.getElementById('swipe_guard_keyboard');
+    const reset = fakeDocument.getElementById('swipe_guard_keyboard_reset');
+    assert.ok(back && drafts && keyboard && reset, 'all settings mounted');
     assert.equal(back.checked, true);
     assert.equal(drafts.checked, true);
+    assert.equal(keyboard.checked, true);
     assert.equal(fakeDocument.getElementById('swipe_guard_back_status').textContent, '状态：点一下页面任意位置后生效');
     // 本环境里 user.js 不可加载, 草稿保护必须知道身份不明
     assert.ok(errors.some(e => String(e).includes('无法确认当前酒馆用户')));
@@ -97,4 +102,9 @@ test('index wires settings, toggles and listeners without the host modules', asy
     assert.equal(ctx.extensionSettings.st_swipe_guard.backGuard, false);
     assert.equal(fakeDocument.getElementById('swipe_guard_back_status').textContent, '状态：已关闭');
     assert.equal(historyState.pushes, 0);
+    keyboard.checked = false;
+    keyboard.dispatchEvent(new Event('change'));
+    assert.equal(ctx.extensionSettings.st_swipe_guard.keyboard, false);
+    reset.dispatchEvent(new Event('click'));
+    assert.match(fakeDocument.getElementById('swipe_guard_keyboard_status').textContent, /测不到键盘位置/);
 });

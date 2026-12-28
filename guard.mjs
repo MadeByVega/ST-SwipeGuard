@@ -1,4 +1,4 @@
-import { isNewSwipe, sameSwipe } from './policy.mjs?v=1.1.0';
+import { isNewSwipe, sameSwipe } from './policy.mjs?v=1.1.1-beta.1';
 
 export function createGuard({ context, behaviorFor, getMode, confirm }) {
     let pending = false;

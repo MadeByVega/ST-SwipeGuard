@@ -47,6 +47,9 @@ const BACK_ID = 'swipe_guard_back';
 const DRAFTS_ID = 'swipe_guard_drafts';
 const BACK_STATUS_ID = 'swipe_guard_back_status';
 const DRAFTS_STATUS_ID = 'swipe_guard_drafts_status';
+const KEYBOARD_ID = 'swipe_guard_keyboard';
+const KEYBOARD_RESET_ID = 'swipe_guard_keyboard_reset';
+const KEYBOARD_STATUS_ID = 'swipe_guard_keyboard_status';
 
 const BACK_HINT = '手指从屏幕边缘侧滑返回时先轻提示一次，2 秒内再返回一次才离开酒馆。'
     + '打开着的菜单或弹窗会先被关闭。回到手机主页的手势拦不住。';
@@ -79,7 +82,7 @@ function checkbox(id, label, checked) {
     return el('label', { className: 'checkbox_label', for: id }, [input, el('span', { text: label })]);
 }
 
-function buildSettings({ mode, backGuard, drafts }) {
+function buildSettings({ mode, backGuard, drafts, keyboard }) {
     const select = el('select', { id: SELECT_ID, className: 'text_pole' });
     for (const [value, { label }] of Object.entries(MODES)) {
         const option = el('option', { value, text: label });
@@ -109,6 +112,11 @@ function buildSettings({ mode, backGuard, drafts }) {
                 checkbox(DRAFTS_ID, '输入草稿保护', drafts),
                 el('small', { text: DRAFTS_HINT }),
                 status(DRAFTS_STATUS_ID),
+                el('hr', { className: 'sysHR' }),
+                checkbox(KEYBOARD_ID, '键盘挡住时上移输入栏', keyboard),
+                el('small', { text: '只在测到输入框被键盘挡住时移动，平时不动。' }),
+                el('button', { id: KEYBOARD_RESET_ID, className: 'menu_button', type: 'button', text: '复位输入栏' }),
+                el('small', { id: KEYBOARD_STATUS_ID, className: 'swipe-guard-status', role: 'status', 'aria-live': 'polite', text: '输入栏不见或位置不对时点这里。' }),
             ]),
         ]),
     ]);
@@ -125,8 +133,8 @@ function safeCall(fn, ...args) {
 
 /**
  * 同步挂载设置界面。重复调用会替换旧的设置块, 不会重复插入。
- * @param {{ mode: string, backGuard: boolean, drafts: boolean }} settings 非法模式按 confirm 处理
- * @param {{ onMode?: Function, onBackGuard?: Function, onDrafts?: Function }} [handlers]
+ * @param {{ mode: string, backGuard: boolean, drafts: boolean, keyboard: boolean }} settings 非法模式按 confirm 处理
+ * @param {{ onMode?: Function, onBackGuard?: Function, onDrafts?: Function, onKeyboard?: Function, onKeyboardReset?: Function }} [handlers]
  *        onBackGuard / onDrafts 收到 (checked, event)
  * @returns {{ root: HTMLElement, setBackStatus: Function, setDraftStatus: Function } | null}
  */
@@ -146,6 +154,7 @@ export function mountSettings(settings, handlers = {}) {
         mode: normalizeMode(settings?.mode),
         backGuard: settings?.backGuard !== false,
         drafts: settings?.drafts !== false,
+        keyboard: settings?.keyboard !== false,
     });
     container.append(root);
 
@@ -161,6 +170,9 @@ export function mountSettings(settings, handlers = {}) {
     back.addEventListener('change', event => safeCall(handlers.onBackGuard, back.checked, event));
     const drafts = root.querySelector(`#${DRAFTS_ID}`);
     drafts.addEventListener('change', event => safeCall(handlers.onDrafts, drafts.checked, event));
+    const keyboard = root.querySelector(`#${KEYBOARD_ID}`);
+    keyboard.addEventListener('change', event => safeCall(handlers.onKeyboard, keyboard.checked, event));
+    root.querySelector(`#${KEYBOARD_RESET_ID}`).addEventListener('click', event => safeCall(handlers.onKeyboardReset, event));
 
     const backStatus = root.querySelector(`#${BACK_STATUS_ID}`);
     const draftStatus = root.querySelector(`#${DRAFTS_STATUS_ID}`);
@@ -170,6 +182,13 @@ export function mountSettings(settings, handlers = {}) {
         setDraftStatus(status) {
             draftStatus.textContent = draftStatusText(status || {});
             draftStatus.classList.toggle('warning', status?.kind === 'error' || status?.kind === 'unscoped');
+        },
+        setKeyboardStatus(status) {
+            root.querySelector(`#${KEYBOARD_STATUS_ID}`).textContent = ({
+                reset: '已复位，点一下输入框即可打字。',
+                normal: '输入栏位置正常，无需复位。',
+                unavailable: '此浏览器测不到键盘位置，自动上移未启用，仍可手动复位。',
+            })[status] || '';
         },
     };
 }
